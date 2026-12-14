@@ -20,9 +20,11 @@
     mdiMagnifyPlusOutline,
     mdiMotionPauseOutline,
     mdiMotionPlayOutline,
+    mdiRotate3dVariant,
     mdiRotate360,
   } from '@mdi/js';
   import { onMount } from 'svelte';
+  import { t } from 'svelte-i18n';
   import type { ClassValue } from 'svelte/elements';
   import { fade } from 'svelte/transition';
   import ImageThumbnail from './ImageThumbnail.svelte';
@@ -84,6 +86,38 @@
 
   let assetOwner = $derived(albumUsers?.find((user) => user.id === asset.ownerId) ?? null);
 
+  const reverseAssetId = $derived(asset.isImage && !asset.livePhotoVideoId ? asset.reverseAssetId : null);
+  let reverseSideIconHover = $state(false);
+  let reverseSideOverride = $state<boolean>();
+  let reverseSideRequested = $state(false);
+  const showReverseSide = $derived(
+    !!reverseAssetId && (reverseSideOverride ?? (reverseSideIconHover || (mouseOver && $playVideoThumbnailOnHover))),
+  );
+
+  $effect(() => {
+    if (showReverseSide) {
+      reverseSideRequested = true;
+    }
+  });
+
+  const onReverseSideIconEnter = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') {
+      reverseSideIconHover = true;
+    }
+  };
+
+  const onReverseSideIconLeave = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') {
+      reverseSideIconHover = false;
+    }
+  };
+
+  const onReverseSideIconClick = (event: MouseEvent) => {
+    event.stopPropagation();
+    event.preventDefault();
+    reverseSideOverride = !showReverseSide;
+  };
+
   const onIconClickedHandler = (e?: MouseEvent) => {
     e?.stopPropagation();
     e?.preventDefault();
@@ -121,6 +155,8 @@
 
   const onMouseLeave = () => {
     mouseOver = false;
+    reverseSideIconHover = false;
+    reverseSideOverride = undefined;
     onMouseEvent?.({ isMouseOver: false, selectedGroupIndex: groupIndex });
   };
 
@@ -237,22 +273,50 @@
   role="link"
 >
   <div class="group absolute inset-y-0" style:width="inherit" style:height="inherit">
-    <div class={['absolute size-full bg-transparent transition-transform select-none', { 'scale-[0.85]': selected }]}>
-      <ImageThumbnail
-        class={['absolute group-focus-visible:rounded-lg', imageClass]}
-        brokenAssetClass={['z-1 absolute group-focus-visible:rounded-lg', brokenAssetClass]}
-        url={getAssetMediaUrl({ id: asset.id, size: AssetMediaSize.Thumbnail, cacheKey: asset.thumbhash })}
-        altText={$getAltText(asset)}
-        widthStyle="{width}px"
-        heightStyle="{height}px"
-        curve={selected}
-        onComplete={(errored) => {
-          const rect = element?.getBoundingClientRect();
-          skipFade = !rect || rect.bottom < 0 || rect.top > window.innerHeight;
-          loaded = true;
-          thumbError = errored;
-        }}
-      />
+    <div
+      class={[
+        'absolute size-full bg-transparent transition-transform select-none',
+        { 'scale-[0.85]': selected, 'perspective-distant': reverseAssetId },
+      ]}
+    >
+      <div
+        class={[
+          'absolute size-full',
+          reverseAssetId && 'transition-transform duration-500 ease-in-out transform-3d motion-reduce:duration-0',
+          { 'rotate-y-180': reverseAssetId && showReverseSide },
+        ]}
+      >
+        <div class={['absolute size-full', { 'backface-hidden': reverseAssetId }]}>
+          <ImageThumbnail
+            class={['absolute group-focus-visible:rounded-lg', imageClass]}
+            brokenAssetClass={['z-1 absolute group-focus-visible:rounded-lg', brokenAssetClass]}
+            url={getAssetMediaUrl({ id: asset.id, size: AssetMediaSize.Thumbnail, cacheKey: asset.thumbhash })}
+            altText={$getAltText(asset)}
+            widthStyle="{width}px"
+            heightStyle="{height}px"
+            curve={selected}
+            onComplete={(errored) => {
+              const rect = element?.getBoundingClientRect();
+              skipFade = !rect || rect.bottom < 0 || rect.top > window.innerHeight;
+              loaded = true;
+              thumbError = errored;
+            }}
+          />
+        </div>
+        {#if reverseAssetId && reverseSideRequested}
+          <div class="absolute size-full rotate-y-180 backface-hidden" data-testid="reverse-side-thumbnail">
+            <ImageThumbnail
+              class={['absolute group-focus-visible:rounded-lg', imageClass]}
+              brokenAssetClass={['z-1 absolute group-focus-visible:rounded-lg', brokenAssetClass]}
+              url={getAssetMediaUrl({ id: reverseAssetId, size: AssetMediaSize.Thumbnail })}
+              altText={$t('reverse_side')}
+              widthStyle="{width}px"
+              heightStyle="{height}px"
+              curve={selected}
+            />
+          </div>
+        {/if}
+      </div>
       {#if asset.isVideo}
         <div class="pointer-events-none absolute size-full group-focus-visible:rounded-lg">
           <VideoThumbnail
@@ -360,7 +424,7 @@
           <div
             class={[
               'absolute z-2 flex place-items-center gap-1 pe-2 pt-2 text-xs font-medium text-white',
-              asset.isImage && !asset.livePhotoVideoId ? 'inset-e-0 top-0' : 'inset-e-1 top-7',
+              asset.isImage && !asset.livePhotoVideoId && !reverseAssetId ? 'inset-e-0 top-0' : 'inset-e-1 top-7',
             ]}
           >
             <p>{asset.stack.assetCount.toLocaleString($locale)}</p>
@@ -380,6 +444,24 @@
           aria-label="Thumbnail URL"
         >
         </a>
+      {/if}
+
+      {#if reverseAssetId}
+        <div class="absolute inset-e-0 top-0 z-3 flex place-items-center gap-1 text-xs font-medium text-white">
+          <button
+            type="button"
+            class="pe-2 pt-2 drop-shadow-[1px_1px_6px_rgb(0_0_0)]"
+            data-testid="reverse-side-badge"
+            aria-label={showReverseSide ? $t('show_obverse_side') : $t('show_reverse_side')}
+            aria-pressed={showReverseSide}
+            tabindex={-1}
+            onpointerenter={onReverseSideIconEnter}
+            onpointerleave={onReverseSideIconLeave}
+            onclick={onReverseSideIconClick}
+          >
+            <Icon icon={mdiRotate3dVariant} size="24" />
+          </button>
+        </div>
       {/if}
     </div>
 

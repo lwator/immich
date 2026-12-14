@@ -3,6 +3,7 @@
   import DetailPanelDescription from '#lib/components/asset-viewer/DetailPanelDescription.svelte';
   import DetailPanelLocation from '#lib/components/asset-viewer/DetailPanelLocation.svelte';
   import DetailPanelPeople from '#lib/components/asset-viewer/DetailPanelPeople.svelte';
+  import DetailPanelReverseSide from '#lib/components/asset-viewer/DetailPanelReverseSide.svelte';
   import DetailPanelRating from '#lib/components/asset-viewer/DetailPanelStarRating.svelte';
   import DetailPanelTags from '#lib/components/asset-viewer/DetailPanelTags.svelte';
   import { timeToLoadTheMap } from '#lib/constants.ts';
@@ -266,6 +267,10 @@
       <DetailPanelLocation {isOwner} {asset} />
     </div>
   </section>
+
+  {#if asset.reverseAssetId}
+    <DetailPanelReverseSide {asset} reverseAssetId={asset.reverseAssetId} {isOwner} />
+  {/if}
 
   {#if latlng && publicConfig.map.enabled}
     <div class="h-90">

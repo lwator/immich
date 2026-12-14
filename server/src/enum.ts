@@ -1288,6 +1288,7 @@ export enum ApiTag {
   People = 'People',
   Plugins = 'Plugins',
   Queues = 'Queues',
+  ReverseSides = 'Reverse sides',
   Search = 'Search',
   Server = 'Server',
   Sessions = 'Sessions',

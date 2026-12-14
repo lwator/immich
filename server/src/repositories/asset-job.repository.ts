@@ -286,6 +286,7 @@ export class AssetJobRepository {
         'asset.libraryId',
         'asset.ownerId',
         'asset.livePhotoVideoId',
+        'asset.reverseAssetId',
         'asset.originalPath',
         'asset.isOffline',
       ])

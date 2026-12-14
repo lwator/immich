@@ -160,11 +160,12 @@ class AssetAccess {
       .leftJoin('album_user as albumUsers', 'albumUsers.albumId', 'album.id')
       .leftJoin('user', (join) => join.onRef('user.id', '=', 'albumUsers.userId').on('user.deletedAt', 'is', null))
       .crossJoin('target')
-      .select(['asset.id', 'asset.livePhotoVideoId'])
+      .select(['asset.id', 'asset.livePhotoVideoId', 'asset.reverseAssetId'])
       .where((eb) =>
         eb.or([
           eb('asset.id', '=', sql<string>`any(target.ids)`),
           eb('asset.livePhotoVideoId', '=', sql<string>`any(target.ids)`),
+          eb('asset.reverseAssetId', '=', sql<string>`any(target.ids)`),
         ]),
       )
       .where('user.id', '=', userId)
@@ -178,6 +179,9 @@ class AssetAccess {
           }
           if (asset.livePhotoVideoId && assetIds.has(asset.livePhotoVideoId)) {
             allowedIds.add(asset.livePhotoVideoId);
+          }
+          if (asset.reverseAssetId && assetIds.has(asset.reverseAssetId)) {
+            allowedIds.add(asset.reverseAssetId);
           }
         }
         return allowedIds;
@@ -266,12 +270,13 @@ class AssetAccess {
             .as('membership'),
         (join) => join.onTrue(),
       )
-      .select(['asset.id', 'asset.livePhotoVideoId'])
+      .select(['asset.id', 'asset.livePhotoVideoId', 'asset.reverseAssetId'])
       .where('asset.deletedAt', 'is', null)
       .where((eb) =>
         eb.or([
           eb('asset.id', '=', eb.fn.any('target.ids')),
           eb('asset.livePhotoVideoId', '=', eb.fn.any('target.ids')),
+          eb('asset.reverseAssetId', '=', eb.fn.any('target.ids')),
         ]),
       )
       .execute()
@@ -283,6 +288,9 @@ class AssetAccess {
           }
           if (row.livePhotoVideoId && assetIds.has(row.livePhotoVideoId)) {
             allowedIds.add(row.livePhotoVideoId);
+          }
+          if (row.reverseAssetId && assetIds.has(row.reverseAssetId)) {
+            allowedIds.add(row.reverseAssetId);
           }
         }
         return allowedIds;

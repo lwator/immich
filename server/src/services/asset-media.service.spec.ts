@@ -168,7 +168,8 @@ const assetEntity = Object.freeze({
     longitude: 10.703075,
   },
   livePhotoVideoId: null,
-} as MapAsset);
+  reverseAssetId: null,
+} as MapAsset & { reverseAssetId: null });
 
 describe(AssetMediaService.name, () => {
   let sut: AssetMediaService;

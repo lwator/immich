@@ -1,5 +1,6 @@
 import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
+import { HistoryBuilder } from 'src/decorators.js';
 import { BBoxSchema } from 'src/dtos/bbox.dto.js';
 import { AssetOrderBySchema, AssetOrderSchema, AssetVisibilitySchema } from 'src/enum.js';
 import { stringToBool } from 'src/validation.js';
@@ -112,6 +113,11 @@ const TimeBucketAssetResponseSchema = z
     livePhotoVideoId: z
       .array(z.string().nullable())
       .describe('Array of live photo video asset IDs (null for non-live photos)'),
+    reverseAssetId: z
+      .array(z.string().nullable())
+      .optional()
+      .describe('Array of reverse side asset IDs (null for photos without a merged reverse side)')
+      .meta(new HistoryBuilder().added('v3.5.0').alpha('v3.5.0').getExtensions()),
     city: z.array(z.string().nullable()).optional().describe('Array of city names extracted from EXIF GPS data'),
     country: z.array(z.string().nullable()).optional().describe('Array of country names extracted from EXIF GPS data'),
     latitude: z

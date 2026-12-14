@@ -552,6 +552,50 @@ export class AssetRepository {
     return count;
   }
 
+  @GenerateSql({ params: [DummyValue.UUID] })
+  async getReverseSideCount(reverseAssetId: string): Promise<number> {
+    const [{ count }] = await this.db
+      .selectFrom('asset')
+      .select((eb) => eb.fn.countAll<number>().as('count'))
+      .where('reverseAssetId', '=', asUuid(reverseAssetId))
+      .execute();
+    return count;
+  }
+
+  @GenerateSql({ params: [DummyValue.UUID] })
+  getByReverseAssetId(reverseAssetId: string) {
+    return this.db
+      .selectFrom('asset')
+      .selectAll('asset')
+      .where('reverseAssetId', '=', asUuid(reverseAssetId))
+      .where('deletedAt', 'is', null)
+      .limit(1)
+      .executeTakeFirst();
+  }
+
+  @GenerateSql({ params: [DummyValue.UUID] })
+  getReverseSideCandidates(ownerId: string) {
+    return this.db
+      .selectFrom('asset')
+      .selectAll('asset')
+      .$call(withExif)
+      .where('asset.ownerId', '=', asUuid(ownerId))
+      .where('asset.deletedAt', 'is', null)
+      .where('asset.type', '=', AssetType.Image)
+      .where('asset.visibility', 'in', [AssetVisibility.Timeline, AssetVisibility.Archive])
+      .where('asset.reverseAssetId', 'is', null)
+      .where('asset.originalFileName', '~*', String.raw`_[ab]\.[^.]+$`)
+      .where((eb) =>
+        eb.not(
+          eb.exists(
+            eb.selectFrom('asset as front').select('front.id').whereRef('front.reverseAssetId', '=', 'asset.id'),
+          ),
+        ),
+      )
+      .orderBy('asset.originalFileName')
+      .execute();
+  }
+
   @GenerateSql()
   getFileSamples() {
     return this.db.selectFrom('asset_file').select(['assetId', 'path']).limit(sql.lit(3)).execute();
@@ -828,6 +872,7 @@ export class AssetRepository {
             sql`asset.type = 'IMAGE'`.as('isImage'),
             sql`asset."deletedAt" is not null`.as('isTrashed'),
             'asset.livePhotoVideoId',
+            'asset.reverseAssetId',
             sql`extract(epoch from (asset."localDateTime" AT TIME ZONE 'UTC' - asset."fileCreatedAt" at time zone 'UTC'))::real / 3600`.as(
               'localOffsetHours',
             ),
@@ -945,6 +990,7 @@ export class AssetRepository {
             // TODO: isTrashed is redundant as it will always be all true or false depending on the options
             eb.fn.coalesce(eb.fn('array_agg', ['isTrashed']), sql.lit('{}')).as('isTrashed'),
             eb.fn.coalesce(eb.fn('array_agg', ['livePhotoVideoId']), sql.lit('{}')).as('livePhotoVideoId'),
+            eb.fn.coalesce(eb.fn('array_agg', ['reverseAssetId']), sql.lit('{}')).as('reverseAssetId'),
             eb.fn.coalesce(eb.fn('array_agg', ['fileCreatedAt']), sql.lit('{}')).as('fileCreatedAt'),
             eb.fn.coalesce(eb.fn('array_agg', ['localOffsetHours']), sql.lit('{}')).as('localOffsetHours'),
             eb.fn.coalesce(eb.fn('array_agg', ['createdAt']), sql.lit('{}')).as('createdAt'),

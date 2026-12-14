@@ -74,6 +74,7 @@ export class AssetFactory {
       width: null,
       height: null,
       isEdited: false,
+      reverseAssetId: null,
       ...dto,
     });
   }

@@ -11840,6 +11840,228 @@
         "x-immich-state": "Alpha"
       }
     },
+    "/reverse-sides": {
+      "post": {
+        "description": "Merge pairs of assets into one photo. The back asset is hidden from the timeline and shown as the reverse side of the front asset.",
+        "operationId": "linkReverseSides",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReverseSideLinkDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BulkIdResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Merge reverse sides",
+        "tags": [
+          "Reverse sides"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "asset.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/reverse-sides/candidates": {
+      "get": {
+        "description": "Find pairs of images whose file names differ only by an \"_a\" or \"_b\" suffix, as produced by scanners that save both sides of a photo.",
+        "operationId": "getReverseSideCandidates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReverseSideCandidateResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve reverse side candidates",
+        "tags": [
+          "Reverse sides"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "asset.read",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/reverse-sides/{id}": {
+      "delete": {
+        "description": "Detach the reverse side from an asset and show it in the timeline again.",
+        "operationId": "unlinkReverseSide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Separate reverse side",
+        "tags": [
+          "Reverse sides"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "asset.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/reverse-sides/{id}/swap": {
+      "post": {
+        "description": "Make the reverse side the visible front of the photo. Albums and favorite status move to the new front. Returns the new front asset.",
+        "operationId": "swapReverseSide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Swap obverse and reverse",
+        "tags": [
+          "Reverse sides"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "asset.update",
+        "x-immich-state": "Alpha"
+      }
+    },
     "/search/cities": {
       "get": {
         "description": "Retrieve a list of assets with each asset belonging to a different city. This endpoint is used on the places pages to show a single thumbnail for each city the user has assets in.",
@@ -18659,6 +18881,10 @@
       "description": "Endpoints for managing and identifying duplicate assets."
     },
     {
+      "name": "Reverse sides",
+      "description": "Endpoints for pairing scanned photos with the scan of their reverse side and for switching which side is shown."
+    },
+    {
       "name": "Faces",
       "description": "A face is a detected human face within an asset, which can be associated with a person. Faces are normally detected via machine learning, but can also be created manually."
     },
@@ -21769,6 +21995,24 @@
               }
             ],
             "x-immich-state": "Deprecated"
+          },
+          "reverseAssetId": {
+            "description": "ID of the hidden asset holding the reverse side of this photo",
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string",
+            "x-immich-history": [
+              {
+                "version": "v3.5.0",
+                "state": "Added"
+              },
+              {
+                "version": "v3.5.0",
+                "state": "Alpha"
+              }
+            ],
+            "x-immich-state": "Alpha"
           },
           "stack": {
             "allOf": [
@@ -27774,6 +28018,65 @@
         ],
         "type": "object"
       },
+      "ReverseSideCandidateResponseDto": {
+        "properties": {
+          "baseName": {
+            "description": "File name shared by both sides, without the side suffix and extension",
+            "type": "string"
+          },
+          "sideA": {
+            "$ref": "#/components/schemas/AssetResponseDto",
+            "description": "Asset whose file name ends with \"_a\""
+          },
+          "sideB": {
+            "$ref": "#/components/schemas/AssetResponseDto",
+            "description": "Asset whose file name ends with \"_b\""
+          }
+        },
+        "required": [
+          "baseName",
+          "sideA",
+          "sideB"
+        ],
+        "type": "object"
+      },
+      "ReverseSideLinkDto": {
+        "properties": {
+          "pairs": {
+            "description": "Pairs of assets to merge",
+            "items": {
+              "$ref": "#/components/schemas/ReverseSidePairDto"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "pairs"
+        ],
+        "type": "object"
+      },
+      "ReverseSidePairDto": {
+        "properties": {
+          "backAssetId": {
+            "description": "Asset holding the reverse side, hidden from the timeline",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "frontAssetId": {
+            "description": "Asset shown in the timeline (obverse)",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "backAssetId",
+          "frontAssetId"
+        ],
+        "type": "object"
+      },
       "RotateParameters": {
         "properties": {
           "angle": {
@@ -33140,6 +33443,25 @@
               "type": "number"
             },
             "type": "array"
+          },
+          "reverseAssetId": {
+            "description": "Array of reverse side asset IDs (null for photos without a merged reverse side)",
+            "items": {
+              "nullable": true,
+              "type": "string"
+            },
+            "type": "array",
+            "x-immich-history": [
+              {
+                "version": "v3.5.0",
+                "state": "Added"
+              },
+              {
+                "version": "v3.5.0",
+                "state": "Alpha"
+              }
+            ],
+            "x-immich-state": "Alpha"
           },
           "stack": {
             "description": "Array of stack information as [stackId, assetCount] tuples (null for non-stacked assets)",

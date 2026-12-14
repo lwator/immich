@@ -115,6 +115,12 @@
     }
   };
 
+  const onAssetReverseSideSwap = ({ previousId, asset }: { previousId: string; asset: AssetResponseDto }) => {
+    timelineManager.removeAssets([previousId]);
+    timelineManager.upsertAssets([toTimelineAsset(asset)]);
+    assetViewerManager.setAsset(asset);
+  };
+
   const handlePreAction = async (action: Action) => {
     switch (action.type) {
       case removeAction:
@@ -183,7 +189,7 @@
   });
 </script>
 
-<OnEvents {onAlbumRemoveAssets} />
+<OnEvents {onAlbumRemoveAssets} {onAssetReverseSideSwap} />
 
 {#await import('#lib/components/asset-viewer/AssetViewer.svelte') then { default: AssetViewer }}
   <AssetViewer

@@ -165,6 +165,7 @@ export const toTimelineAsset = (unknownAsset: AssetResponseDto | TimelineAsset):
     duration: assetResponse.duration || null,
     projectionType: assetResponse.exifInfo?.projectionType || null,
     livePhotoVideoId: assetResponse.livePhotoVideoId || null,
+    reverseAssetId: assetResponse.reverseAssetId ?? null,
     city: city || null,
     country: country || null,
     people,

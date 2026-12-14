@@ -1351,6 +1351,8 @@ export type AssetResponseDto = {
     people?: PersonResponseDto[];
     /** Is resized */
     resized?: boolean;
+    /** ID of the hidden asset holding the reverse side of this photo */
+    reverseAssetId?: string | null;
     stack?: (AssetStackResponseDto) | null;
     tags?: TagResponseDto[];
     /** Thumbhash for thumbnail generation (base64) also used as the c query param for thumbnail cache busting. */
@@ -2308,6 +2310,24 @@ export type QueueJobResponseDto = {
     /** Job creation timestamp */
     timestamp: number;
 };
+export type ReverseSidePairDto = {
+    /** Asset holding the reverse side, hidden from the timeline */
+    backAssetId: string;
+    /** Asset shown in the timeline (obverse) */
+    frontAssetId: string;
+};
+export type ReverseSideLinkDto = {
+    /** Pairs of assets to merge */
+    pairs: ReverseSidePairDto[];
+};
+export type ReverseSideCandidateResponseDto = {
+    /** File name shared by both sides, without the side suffix and extension */
+    baseName: string;
+    /** Asset whose file name ends with "_a" */
+    sideA: AssetResponseDto;
+    /** Asset whose file name ends with "_b" */
+    sideB: AssetResponseDto;
+};
 export type SearchExploreItem = {
     data: AssetResponseDto;
     /** Explore value */
@@ -3255,6 +3275,8 @@ export type TimeBucketAssetResponseDto = {
     projectionType: (string | null)[];
     /** Array of aspect ratios (width/height) for each asset */
     ratio: number[];
+    /** Array of reverse side asset IDs (null for photos without a merged reverse side) */
+    reverseAssetId?: (string | null)[];
     /** Array of stack information as [stackId, assetCount] tuples (null for non-stacked assets) */
     stack?: (string[] | null)[];
     /** Array of BlurHash strings for generating asset previews (base64 encoded) */
@@ -6713,6 +6735,60 @@ export function getQueueJobs({ name, status }: {
         status
     }))}`, {
         ...opts
+    }));
+}
+/**
+ * Merge reverse sides
+ */
+export function linkReverseSides({ reverseSideLinkDto }: {
+    reverseSideLinkDto: ReverseSideLinkDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: BulkIdResponseDto[];
+    }>("/reverse-sides", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: reverseSideLinkDto
+    })));
+}
+/**
+ * Retrieve reverse side candidates
+ */
+export function getReverseSideCandidates(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: ReverseSideCandidateResponseDto[];
+    }>("/reverse-sides/candidates", {
+        ...opts
+    }));
+}
+/**
+ * Separate reverse side
+ */
+export function unlinkReverseSide({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: AssetResponseDto;
+    }>(`/reverse-sides/${encodeURIComponent(id)}`, {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+/**
+ * Swap obverse and reverse
+ */
+export function swapReverseSide({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: AssetResponseDto;
+    }>(`/reverse-sides/${encodeURIComponent(id)}/swap`, {
+        ...opts,
+        method: "POST"
     }));
 }
 /**

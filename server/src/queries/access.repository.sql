@@ -79,7 +79,8 @@ with
   )
 select
   "asset"."id",
-  "asset"."livePhotoVideoId"
+  "asset"."livePhotoVideoId",
+  "asset"."reverseAssetId"
 from
   "album"
   inner join "album_asset" as "albumAssets" on "album"."id" = "albumAssets"."albumId"
@@ -93,6 +94,7 @@ where
   (
     "asset"."id" = any (target.ids)
     or "asset"."livePhotoVideoId" = any (target.ids)
+    or "asset"."reverseAssetId" = any (target.ids)
   )
   and "user"."id" = $2
   and "album"."deletedAt" is null
@@ -141,7 +143,8 @@ with
   )
 select
   "asset"."id",
-  "asset"."livePhotoVideoId"
+  "asset"."livePhotoVideoId",
+  "asset"."reverseAssetId"
 from
   "asset"
   cross join "target"
@@ -171,6 +174,7 @@ where
   and (
     "asset"."id" = any ("target"."ids")
     or "asset"."livePhotoVideoId" = any ("target"."ids")
+    or "asset"."reverseAssetId" = any ("target"."ids")
   )
 
 -- AccessRepository.assetFile.checkOwnerAccess

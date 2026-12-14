@@ -49,6 +49,7 @@
   import ImagePanoramaViewer from './ImagePanoramaViewer.svelte';
   import OcrButton from './OcrButton.svelte';
   import PhotoViewer from './PhotoViewer.svelte';
+  import ReverseSideFlipper from './ReverseSideFlipper.svelte';
   import SlideshowBar from './SlideshowBar.svelte';
   import SlideshowMetadataOverlay from './SlideshowMetadataOverlay.svelte';
   import VideoViewer from './VideoWrapperViewer.svelte';
@@ -412,6 +413,31 @@
     untrack(() => handlePromiseError(refresh()));
   });
 
+  let reverseSideAssetId: string | undefined;
+  $effect.pre(() => {
+    if (asset.id === reverseSideAssetId) {
+      return;
+    }
+    reverseSideAssetId = asset.id;
+    untrack(() => {
+      assetViewerManager.isShowingReverseSide = false;
+    });
+  });
+
+  const onAssetReverseSideSwap = async ({
+    previousId,
+    asset: newFront,
+  }: {
+    previousId: string;
+    asset: AssetResponseDto;
+  }) => {
+    if (asset.id !== previousId) {
+      return;
+    }
+    cursor = { ...cursor, current: newFront };
+    await navigate({ targetRoute: 'current', assetId: newFront.id });
+  };
+
   let lastCursor = $state<AssetCursor>();
 
   $effect(() => {
@@ -490,6 +516,7 @@
 <CommandPaletteDefaultProvider name={$t('assets')} actions={[Tag, TagPeople]} />
 <OnEvents
   {onAssetUpdate}
+  {onAssetReverseSideSwap}
   {onAssetsUndoArchive}
   {onStackCreate}
   onStackDelete={() => closeViewer()}
@@ -579,6 +606,10 @@
       <ImagePanoramaViewer {asset} />
     {:else if viewerKind === 'CropArea'}
       <CropArea {asset} />
+    {:else if viewerKind === 'PhotoViewer' && asset.reverseAssetId}
+      <ReverseSideFlipper reverseAssetId={asset.reverseAssetId} flipped={assetViewerManager.isShowingReverseSide}>
+        <PhotoViewer cursor={{ ...cursor, current: asset }} {sharedLink} {onSwipe} />
+      </ReverseSideFlipper>
     {:else if viewerKind === 'PhotoViewer'}
       <PhotoViewer cursor={{ ...cursor, current: asset }} {sharedLink} {onSwipe} />
     {:else if viewerKind === 'VideoViewer'}

@@ -351,6 +351,16 @@ export class AssetService extends BaseService {
       }
     }
 
+    if (asset.reverseAssetId) {
+      const count = await this.assetRepository.getReverseSideCount(asset.reverseAssetId);
+      if (count === 0) {
+        await this.jobRepository.queue({
+          name: JobName.AssetDelete,
+          data: { id: asset.reverseAssetId, deleteOnDisk },
+        });
+      }
+    }
+
     const assetFiles = getAssetFiles(asset.files ?? []);
     const files = [
       assetFiles.thumbnailFile?.path,

@@ -42,6 +42,11 @@ const SanitizedAssetResponseSchema = z
       ),
     duration: z.int32().min(0).nullable().describe('Video/gif duration in milliseconds (null for static images)'),
     livePhotoVideoId: z.string().nullish().describe('Live photo video ID'),
+    reverseAssetId: z
+      .uuidv4()
+      .nullish()
+      .describe('ID of the hidden asset holding the reverse side of this photo')
+      .meta(new HistoryBuilder().added('v3.5.0').alpha('v3.5.0').getExtensions()),
     hasMetadata: z.boolean().describe('Whether asset has metadata'),
     width: z.int().min(0).nullable().describe('Asset width'),
     height: z.int().min(0).nullable().describe('Asset height'),
@@ -141,6 +146,7 @@ export type MapAsset = {
   visibility: AssetVisibility;
   libraryId: string | null;
   livePhotoVideoId: string | null;
+  reverseAssetId?: string | null;
   localDateTime: Date;
   originalFileName: string;
   originalPath: string;
@@ -201,6 +207,7 @@ export function mapAsset(entity: MaybeDehydrated<MapAsset>, options: AssetMapOpt
       localDateTime: asDateTimeString(entity.localDateTime),
       duration: entity.duration,
       livePhotoVideoId: entity.livePhotoVideoId,
+      reverseAssetId: entity.reverseAssetId ?? undefined,
       hasMetadata: false,
       width: entity.width,
       height: entity.height,
@@ -230,6 +237,7 @@ export function mapAsset(entity: MaybeDehydrated<MapAsset>, options: AssetMapOpt
     duration: entity.duration,
     exifInfo: entity.exifInfo ? mapExif(entity.exifInfo) : undefined,
     livePhotoVideoId: entity.livePhotoVideoId,
+    reverseAssetId: entity.reverseAssetId ?? undefined,
     tags: entity.tags?.map((tag) => mapTag(tag)),
     people: auth?.sharedLink ? [] : peopleFromFaces(entity.faces),
     checksum: hexOrBufferToBase64(entity.checksum)!,

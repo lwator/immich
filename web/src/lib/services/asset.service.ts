@@ -57,6 +57,7 @@ import {
   mdiMotionPlayOutline,
   mdiPlus,
   mdiPresentationPlay,
+  mdiRotate3dVariant,
   mdiShareVariantOutline,
   mdiTagMultipleOutline,
   mdiTagPlusOutline,
@@ -226,6 +227,26 @@ export const getAssetActions = (
     $if: () => !!asset.livePhotoVideoId && assetViewerManager.isPlayingMotionPhoto,
     onAction: () => {
       assetViewerManager.isPlayingMotionPhoto = false;
+    },
+  };
+
+  const ShowReverseSide: ActionItem = {
+    title: $t('show_reverse_side'),
+    icon: mdiRotate3dVariant,
+    shortcuts: { key: 'b' },
+    $if: () => !!asset.reverseAssetId && !assetViewerManager.isShowingReverseSide,
+    onAction: () => {
+      assetViewerManager.isShowingReverseSide = true;
+    },
+  };
+
+  const ShowObverseSide: ActionItem = {
+    title: $t('show_obverse_side'),
+    icon: mdiRotate3dVariant,
+    shortcuts: { key: 'b' },
+    $if: () => !!asset.reverseAssetId && assetViewerManager.isShowingReverseSide,
+    onAction: () => {
+      assetViewerManager.isShowingReverseSide = false;
     },
   };
 
@@ -404,6 +425,8 @@ export const getAssetActions = (
     Rate,
     PlayMotionPhoto,
     StopMotionPhoto,
+    ShowReverseSide,
+    ShowObverseSide,
     PlaySlideshow,
     AddToAlbum,
     RemoveFromAlbum,

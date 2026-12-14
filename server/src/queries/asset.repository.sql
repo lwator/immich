@@ -251,6 +251,50 @@ from
 where
   "livePhotoVideoId" = $1::uuid
 
+-- AssetRepository.getReverseSideCount
+select
+  count(*) as "count"
+from
+  "asset"
+where
+  "reverseAssetId" = $1::uuid
+
+-- AssetRepository.getByReverseAssetId
+select
+  "asset".*
+from
+  "asset"
+where
+  "reverseAssetId" = $1::uuid
+  and "deletedAt" is null
+limit
+  $2
+
+-- AssetRepository.getReverseSideCandidates
+select
+  "asset".*,
+  to_json("asset_exif") as "exifInfo"
+from
+  "asset"
+  left join "asset_exif" on "asset"."id" = "asset_exif"."assetId"
+where
+  "asset"."ownerId" = $1::uuid
+  and "asset"."deletedAt" is null
+  and "asset"."type" = $2
+  and "asset"."visibility" in ($3, $4)
+  and "asset"."reverseAssetId" is null
+  and "asset"."originalFileName" ~* $5
+  and not exists (
+    select
+      "front"."id"
+    from
+      "asset" as "front"
+    where
+      "front"."reverseAssetId" = "asset"."id"
+  )
+order by
+  "asset"."originalFileName"
+
 -- AssetRepository.getFileSamples
 select
   "assetId",
@@ -389,6 +433,7 @@ with
       asset.type = 'IMAGE' as "isImage",
       asset."deletedAt" is not null as "isTrashed",
       "asset"."livePhotoVideoId",
+      "asset"."reverseAssetId",
       extract(
         epoch
         from
@@ -457,6 +502,7 @@ with
       coalesce(array_agg("isImage"), '{}') as "isImage",
       coalesce(array_agg("isTrashed"), '{}') as "isTrashed",
       coalesce(array_agg("livePhotoVideoId"), '{}') as "livePhotoVideoId",
+      coalesce(array_agg("reverseAssetId"), '{}') as "reverseAssetId",
       coalesce(array_agg("fileCreatedAt"), '{}') as "fileCreatedAt",
       coalesce(array_agg("localOffsetHours"), '{}') as "localOffsetHours",
       coalesce(array_agg("createdAt"), '{}') as "createdAt",

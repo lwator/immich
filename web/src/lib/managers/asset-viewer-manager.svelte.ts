@@ -50,6 +50,7 @@ class AssetViewerManager extends BaseEventManager<Events> {
   });
   isShowActivityPanel = $state(false);
   isPlayingMotionPhoto = $state(false);
+  isShowingReverseSide = $state(false);
   isShowEditor = $state(false);
   #isFaceEditMode = $state(false);
   #isEditFacesPanelOpen = $state(false);
