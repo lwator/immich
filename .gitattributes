@@ -14,3 +14,8 @@ packages/sdk/fetch-client.ts -diff -merge
 packages/sdk/fetch-client.ts linguist-generated=true
 
 *.sh text eol=lf
+
+# Extensionless shell/node scripts executed inside the Linux image
+server/bin/* text eol=lf
+packages/cli/bin/* text eol=lf
+web/bin/* text eol=lf
