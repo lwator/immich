@@ -198,6 +198,9 @@ export enum Permission {
   ClusterGroupRequestRead = 'clusterGroupRequest.read',
   ClusterGroupRequestDelete = 'clusterGroupRequest.delete',
 
+  FamilyTreeRead = 'familyTree.read',
+  FamilyTreeUpdate = 'familyTree.update',
+
   AdminConfigRead = 'adminConfig.read',
   AdminConfigUpdate = 'adminConfig.update',
 
@@ -458,6 +461,27 @@ export enum SourceType {
 }
 
 export const SourceTypeSchema = z.enum(SourceType).describe('Face detection source type').meta({ id: 'SourceType' });
+
+export enum FamilyMemberGender {
+  Male = 'male',
+  Female = 'female',
+}
+
+export const FamilyMemberGenderSchema = z
+  .enum(FamilyMemberGender)
+  .describe('Gender of a family tree member, used to name relations')
+  .meta({ id: 'FamilyMemberGender' });
+
+export enum FamilyRelationType {
+  Parent = 'parent',
+  Partner = 'partner',
+  Sibling = 'sibling',
+}
+
+export const FamilyRelationTypeSchema = z
+  .enum(FamilyRelationType)
+  .describe('Relation between two family tree members. For parent, the first member is the parent of the second')
+  .meta({ id: 'FamilyRelationType' });
 
 export enum IntegrityReport {
   UntrackedFile = 'untracked_file',
@@ -1289,6 +1313,7 @@ export enum ApiTag {
   Plugins = 'Plugins',
   Queues = 'Queues',
   ReverseSides = 'Reverse sides',
+  FamilyTree = 'Family tree',
   Search = 'Search',
   Server = 'Server',
   Sessions = 'Sessions',

@@ -1774,6 +1774,116 @@ export type FaceDto = {
     /** Face ID */
     id: string;
 };
+export type FriendCirclePersonResponseDto = {
+    /** Whether the person has a face thumbnail */
+    hasThumbnail: boolean;
+    /** Person ID */
+    id: string;
+    /** Person name */
+    name: string;
+};
+export type FriendCircleResponseDto = {
+    /** Circle ID */
+    id: string;
+    /** Circle name */
+    name: string;
+    /** People in the circle */
+    people: FriendCirclePersonResponseDto[];
+};
+export type FamilyTreeMemberResponseDto = {
+    /** Date of birth */
+    birthDate: string | null;
+    /** Name set in the family tree, empty when the name of the linked person is used */
+    customName: string;
+    /** Date of death */
+    deathDate: string | null;
+    gender: (FamilyMemberGender) | null;
+    /** Whether the linked person has a face thumbnail */
+    hasThumbnail: boolean;
+    /** Member ID */
+    id: string;
+    /** Display name */
+    name: string;
+    /** Linked person ID, null for people without recognized faces */
+    personId: string | null;
+};
+export type FamilyTreeRelationResponseDto = {
+    /** First member ID, the parent for parent relations */
+    fromMemberId: string;
+    /** Relation ID */
+    id: string;
+    /** Second member ID, the child for parent relations */
+    toMemberId: string;
+    "type": FamilyRelationType;
+};
+export type FamilyTreeResponseDto = {
+    /** Whether the current user can take over the family tree */
+    canClaim: boolean;
+    /** Whether the current user can edit the family tree */
+    canEdit: boolean;
+    /** Circles of friends */
+    circles: FriendCircleResponseDto[];
+    /** Family tree ID */
+    id: string;
+    /** Members of the family tree */
+    members: FamilyTreeMemberResponseDto[];
+    /** User who can edit the family tree */
+    ownerId: string | null;
+    /** Relations between members */
+    relations: FamilyTreeRelationResponseDto[];
+};
+export type FriendCircleCreateDto = {
+    /** Circle name */
+    name: string;
+    /** People in the circle */
+    personIds?: string[];
+};
+export type FriendCircleUpdateDto = {
+    /** Circle name */
+    name?: string;
+    /** People in the circle, replaces the current list */
+    personIds?: string[];
+};
+export type FamilyTreeRelativeDto = {
+    /** Existing member the new member is related to */
+    memberId: string;
+    relative: FamilyRelative;
+};
+export type FamilyTreeMemberCreateDto = {
+    /** Date of birth */
+    birthDate?: string | null;
+    /** Date of death */
+    deathDate?: string | null;
+    gender?: (FamilyMemberGender) | null;
+    /** Display name, required when no person is linked */
+    name?: string;
+    /** Person to link */
+    personId?: string;
+    /** Relate the new member to an existing member */
+    relativeOf?: FamilyTreeRelativeDto;
+};
+export type FamilyTreeMemberUpdateDto = {
+    /** Date of birth */
+    birthDate?: string | null;
+    /** Date of death */
+    deathDate?: string | null;
+    gender?: (FamilyMemberGender) | null;
+    /** Display name */
+    name?: string;
+    /** Person to link, null to unlink */
+    personId?: string | null;
+};
+export type FamilyTreeOwnerUpdateDto = {
+    /** Member of the cluster group who becomes the editor */
+    userId: string;
+};
+export type FamilyTreeRelationCreateDto = {
+    /** First member ID, the parent for parent relations */
+    fromMemberId: string;
+    /** Second member ID, the child for parent relations */
+    toMemberId: string;
+    "type": FamilyRelationType;
+};
 export type QueueStatisticsDto = {
     /** Number of active jobs */
     active: number;
@@ -5652,6 +5762,197 @@ export function reassignFacesById({ id, faceDto }: {
     })));
 }
 /**
+ * Delete the family tree
+ */
+export function deleteFamilyTree(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchText("/family-tree", {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+/**
+ * Retrieve the family tree
+ */
+export function getFamilyTree(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: FamilyTreeResponseDto;
+    }>("/family-tree", {
+        ...opts
+    }));
+}
+/**
+ * Create the family tree
+ */
+export function createFamilyTree(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: FamilyTreeResponseDto;
+    }>("/family-tree", {
+        ...opts,
+        method: "POST"
+    }));
+}
+/**
+ * Create a circle of friends
+ */
+export function createFriendCircle({ friendCircleCreateDto }: {
+    friendCircleCreateDto: FriendCircleCreateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: FamilyTreeResponseDto;
+    }>("/family-tree/circles", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: friendCircleCreateDto
+    })));
+}
+/**
+ * Delete a circle of friends
+ */
+export function deleteFriendCircle({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: FamilyTreeResponseDto;
+    }>(`/family-tree/circles/${encodeURIComponent(id)}`, {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+/**
+ * Update a circle of friends
+ */
+export function updateFriendCircle({ id, friendCircleUpdateDto }: {
+    id: string;
+    friendCircleUpdateDto: FriendCircleUpdateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: FamilyTreeResponseDto;
+    }>(`/family-tree/circles/${encodeURIComponent(id)}`, oazapfts.json({
+        ...opts,
+        method: "PUT",
+        body: friendCircleUpdateDto
+    })));
+}
+/**
+ * Take over the family tree
+ */
+export function claimFamilyTree(opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: FamilyTreeResponseDto;
+    }>("/family-tree/claim", {
+        ...opts,
+        method: "POST"
+    }));
+}
+/**
+ * Add a family tree member
+ */
+export function createFamilyTreeMember({ familyTreeMemberCreateDto }: {
+    familyTreeMemberCreateDto: FamilyTreeMemberCreateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: FamilyTreeResponseDto;
+    }>("/family-tree/members", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: familyTreeMemberCreateDto
+    })));
+}
+/**
+ * Remove a family tree member
+ */
+export function deleteFamilyTreeMember({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: FamilyTreeResponseDto;
+    }>(`/family-tree/members/${encodeURIComponent(id)}`, {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+/**
+ * Update a family tree member
+ */
+export function updateFamilyTreeMember({ id, familyTreeMemberUpdateDto }: {
+    id: string;
+    familyTreeMemberUpdateDto: FamilyTreeMemberUpdateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: FamilyTreeResponseDto;
+    }>(`/family-tree/members/${encodeURIComponent(id)}`, oazapfts.json({
+        ...opts,
+        method: "PUT",
+        body: familyTreeMemberUpdateDto
+    })));
+}
+/**
+ * Change the family tree editor
+ */
+export function updateFamilyTreeOwner({ familyTreeOwnerUpdateDto }: {
+    familyTreeOwnerUpdateDto: FamilyTreeOwnerUpdateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: FamilyTreeResponseDto;
+    }>("/family-tree/owner", oazapfts.json({
+        ...opts,
+        method: "PUT",
+        body: familyTreeOwnerUpdateDto
+    })));
+}
+/**
+ * Get the thumbnail of a family tree person
+ */
+export function getFamilyTreePersonThumbnail({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchBlob<{
+        status: 200;
+        data: Blob;
+    }>(`/family-tree/people/${encodeURIComponent(id)}/thumbnail`, {
+        ...opts
+    }));
+}
+/**
+ * Add a family relation
+ */
+export function createFamilyTreeRelation({ familyTreeRelationCreateDto }: {
+    familyTreeRelationCreateDto: FamilyTreeRelationCreateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 201;
+        data: FamilyTreeResponseDto;
+    }>("/family-tree/relations", oazapfts.json({
+        ...opts,
+        method: "POST",
+        body: familyTreeRelationCreateDto
+    })));
+}
+/**
+ * Remove a family relation
+ */
+export function deleteFamilyTreeRelation({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: FamilyTreeResponseDto;
+    }>(`/family-tree/relations/${encodeURIComponent(id)}`, {
+        ...opts,
+        method: "DELETE"
+    }));
+}
+/**
  * Retrieve queue counts and status
  */
 export function getQueuesLegacy(opts?: Oazapfts.RequestOpts) {
@@ -8444,6 +8745,8 @@ export enum Permission {
     ClusterGroupRequestCreate = "clusterGroupRequest.create",
     ClusterGroupRequestRead = "clusterGroupRequest.read",
     ClusterGroupRequestDelete = "clusterGroupRequest.delete",
+    FamilyTreeRead = "familyTree.read",
+    FamilyTreeUpdate = "familyTree.update",
     AdminConfigRead = "adminConfig.read",
     AdminConfigUpdate = "adminConfig.update",
     UserConfigRead = "userConfig.read",
@@ -8620,6 +8923,21 @@ export enum SourceType {
     MachineLearning = "machine-learning",
     Exif = "exif",
     Manual = "manual"
+}
+export enum FamilyMemberGender {
+    Male = "male",
+    Female = "female"
+}
+export enum FamilyRelationType {
+    Parent = "parent",
+    Partner = "partner",
+    Sibling = "sibling"
+}
+export enum FamilyRelative {
+    Parent = "parent",
+    Child = "child",
+    Partner = "partner",
+    Sibling = "sibling"
 }
 export enum ManualJobName {
     PersonCleanup = "person-cleanup",

@@ -103,3 +103,5 @@
 1792517020180-AddUpdateIdIndexes
 1792568637987-AddAssetOwnerIdUpdateIdIndex
 1797250000000-AddAssetReverseAssetId
+1797283235724-AddFamilyTree
+1797331666802-AddFamilyTreeUpdateId

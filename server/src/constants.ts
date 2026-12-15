@@ -162,6 +162,8 @@ export const endpointTags: Record<ApiTag, string> = {
   [ApiTag.Deprecated]: 'Deprecated endpoints that are planned for removal in the next major release.',
   [ApiTag.Download]: 'Endpoints for downloading assets or collections of assets.',
   [ApiTag.Duplicates]: 'Endpoints for managing and identifying duplicate assets.',
+  [ApiTag.FamilyTree]:
+    'A family tree links the people of a cluster group by family relations and groups the remaining people into circles of friends.',
   [ApiTag.ReverseSides]:
     'Endpoints for pairing scanned photos with the scan of their reverse side and for switching which side is shown.',
   [ApiTag.Faces]:

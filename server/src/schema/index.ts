@@ -54,6 +54,11 @@ import { AuthChallengeTable } from 'src/schema/tables/auth-challenge.table.js';
 import { ClusterGroupRequestTable } from 'src/schema/tables/cluster-group-request.table.js';
 import { ClusterGroupTable } from 'src/schema/tables/cluster-group.table.js';
 import { FaceSearchTable } from 'src/schema/tables/face-search.table.js';
+import { FamilyTreeMemberTable } from 'src/schema/tables/family-tree-member.table.js';
+import { FamilyTreeRelationTable } from 'src/schema/tables/family-tree-relation.table.js';
+import { FamilyTreeTable } from 'src/schema/tables/family-tree.table.js';
+import { FriendCirclePersonTable } from 'src/schema/tables/friend-circle-person.table.js';
+import { FriendCircleTable } from 'src/schema/tables/friend-circle.table.js';
 import { GeodataPlacesTable } from 'src/schema/tables/geodata-places.table.js';
 import { IntegrityReportTable } from 'src/schema/tables/integrity-report.table.js';
 import { LibraryTable } from 'src/schema/tables/library.table.js';
@@ -129,6 +134,11 @@ export class ImmichDatabase {
     ClusterGroupTable,
     ClusterGroupRequestTable,
     FaceSearchTable,
+    FamilyTreeTable,
+    FamilyTreeMemberTable,
+    FamilyTreeRelationTable,
+    FriendCircleTable,
+    FriendCirclePersonTable,
     GeodataPlacesTable,
     IntegrityReportTable,
     LibraryTable,
@@ -245,6 +255,13 @@ export interface DB {
   ocr_search: OcrSearchTable;
 
   face_search: FaceSearchTable;
+
+  family_tree: FamilyTreeTable;
+  family_tree_member: FamilyTreeMemberTable;
+  family_tree_relation: FamilyTreeRelationTable;
+
+  friend_circle: FriendCircleTable;
+  friend_circle_person: FriendCirclePersonTable;
 
   geodata_places: GeodataPlacesTable;
 

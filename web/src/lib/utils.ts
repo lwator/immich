@@ -257,6 +257,9 @@ export const getProfileImageUrl = (user: UserResponseDto) =>
 export const getPeopleThumbnailUrl = (person: PersonResponseDto, updatedAt?: string) =>
   createUrl(getPeopleThumbnailPath(person.id), { updatedAt: updatedAt ?? person.updatedAt });
 
+export const getFamilyTreePersonThumbnailUrl = (personId: string) =>
+  createUrl(`/family-tree/people/${personId}/thumbnail`);
+
 export const copyToClipboard = async (secret: string | unknown) => {
   const $t = get(t);
 

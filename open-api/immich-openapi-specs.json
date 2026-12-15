@@ -7219,6 +7219,762 @@
         "x-immich-state": "Stable"
       }
     },
+    "/family-tree": {
+      "delete": {
+        "description": "Delete the family tree together with all of its members, relations and circles of friends.",
+        "operationId": "deleteFamilyTree",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Delete the family tree",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      },
+      "get": {
+        "description": "Retrieve the family tree and circles of friends of the cluster group of the current user.",
+        "operationId": "getFamilyTree",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Retrieve the family tree",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.read",
+        "x-immich-state": "Alpha"
+      },
+      "post": {
+        "description": "Create a family tree for the cluster group of the current user, who becomes its editor.",
+        "operationId": "createFamilyTree",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Create the family tree",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/family-tree/circles": {
+      "post": {
+        "description": "Create a named group of people who are not part of the family.",
+        "operationId": "createFriendCircle",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FriendCircleCreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Create a circle of friends",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/family-tree/circles/{id}": {
+      "delete": {
+        "description": "Delete a circle of friends. The people in it are not affected.",
+        "operationId": "deleteFriendCircle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Delete a circle of friends",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      },
+      "put": {
+        "description": "Rename a circle of friends or replace the people in it.",
+        "operationId": "updateFriendCircle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FriendCircleUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Update a circle of friends",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/family-tree/claim": {
+      "post": {
+        "description": "Become the editor of a family tree whose editor is no longer a member of the cluster group.",
+        "operationId": "claimFamilyTree",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Take over the family tree",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/family-tree/members": {
+      "post": {
+        "description": "Add a person, or someone without recognized faces, to the family tree.",
+        "operationId": "createFamilyTreeMember",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyTreeMemberCreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Add a family tree member",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/family-tree/members/{id}": {
+      "delete": {
+        "description": "Remove a member and all of their relations from the family tree.",
+        "operationId": "deleteFamilyTreeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Remove a family tree member",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      },
+      "put": {
+        "description": "Update the details of a family tree member or the person it is linked to.",
+        "operationId": "updateFamilyTreeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyTreeMemberUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Update a family tree member",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/family-tree/owner": {
+      "put": {
+        "description": "Hand over editing of the family tree to another member of the cluster group.",
+        "operationId": "updateFamilyTreeOwner",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyTreeOwnerUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Change the family tree editor",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/family-tree/people/{id}/thumbnail": {
+      "get": {
+        "description": "Retrieve the face thumbnail of a person in the family tree or in a circle of friends.",
+        "operationId": "getFamilyTreePersonThumbnail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get the thumbnail of a family tree person",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.read",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/family-tree/relations": {
+      "post": {
+        "description": "Relate two family tree members as parent and child, partners or siblings.",
+        "operationId": "createFamilyTreeRelation",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyTreeRelationCreateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Add a family relation",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      }
+    },
+    "/family-tree/relations/{id}": {
+      "delete": {
+        "description": "Remove a relation between two family tree members.",
+        "operationId": "deleteFamilyTreeRelation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Remove a family relation",
+        "tags": [
+          "Family tree"
+        ],
+        "x-immich-history": [
+          {
+            "version": "v3.5.0",
+            "state": "Added"
+          },
+          {
+            "version": "v3.5.0",
+            "state": "Alpha"
+          }
+        ],
+        "x-immich-permission": "familyTree.update",
+        "x-immich-state": "Alpha"
+      }
+    },
     "/jobs": {
       "get": {
         "deprecated": true,
@@ -18881,6 +19637,10 @@
       "description": "Endpoints for managing and identifying duplicate assets."
     },
     {
+      "name": "Family tree",
+      "description": "A family tree links the people of a cluster group by family relations and groups the remaining people into circles of friends."
+    },
+    {
       "name": "Reverse sides",
       "description": "Endpoints for pairing scanned photos with the scan of their reverse side and for switching which side is shown."
     },
@@ -23243,6 +24003,321 @@
         ],
         "type": "object"
       },
+      "FamilyMemberGender": {
+        "description": "Gender of a family tree member, used to name relations",
+        "enum": [
+          "male",
+          "female"
+        ],
+        "type": "string"
+      },
+      "FamilyRelationType": {
+        "description": "Relation between two family tree members. For parent, the first member is the parent of the second",
+        "enum": [
+          "parent",
+          "partner",
+          "sibling"
+        ],
+        "type": "string"
+      },
+      "FamilyRelative": {
+        "description": "How the new member is related to the existing member",
+        "enum": [
+          "parent",
+          "child",
+          "partner",
+          "sibling"
+        ],
+        "type": "string"
+      },
+      "FamilyTreeMemberCreateDto": {
+        "properties": {
+          "birthDate": {
+            "description": "Date of birth",
+            "format": "date",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "deathDate": {
+            "description": "Date of death",
+            "format": "date",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyMemberGender"
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "description": "Display name, required when no person is linked",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "personId": {
+            "description": "Person to link",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "relativeOf": {
+            "$ref": "#/components/schemas/FamilyTreeRelativeDto",
+            "description": "Relate the new member to an existing member"
+          }
+        },
+        "type": "object"
+      },
+      "FamilyTreeMemberResponseDto": {
+        "properties": {
+          "birthDate": {
+            "description": "Date of birth",
+            "format": "date",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "customName": {
+            "description": "Name set in the family tree, empty when the name of the linked person is used",
+            "type": "string"
+          },
+          "deathDate": {
+            "description": "Date of death",
+            "format": "date",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyMemberGender"
+              }
+            ],
+            "nullable": true
+          },
+          "hasThumbnail": {
+            "description": "Whether the linked person has a face thumbnail",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Member ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "name": {
+            "description": "Display name",
+            "type": "string"
+          },
+          "personId": {
+            "description": "Linked person ID, null for people without recognized faces",
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "birthDate",
+          "customName",
+          "deathDate",
+          "gender",
+          "hasThumbnail",
+          "id",
+          "name",
+          "personId"
+        ],
+        "type": "object"
+      },
+      "FamilyTreeMemberUpdateDto": {
+        "properties": {
+          "birthDate": {
+            "description": "Date of birth",
+            "format": "date",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "deathDate": {
+            "description": "Date of death",
+            "format": "date",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FamilyMemberGender"
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "description": "Display name",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "personId": {
+            "description": "Person to link, null to unlink",
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "FamilyTreeOwnerUpdateDto": {
+        "properties": {
+          "userId": {
+            "description": "Member of the cluster group who becomes the editor",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      },
+      "FamilyTreeRelationCreateDto": {
+        "properties": {
+          "fromMemberId": {
+            "description": "First member ID, the parent for parent relations",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "toMemberId": {
+            "description": "Second member ID, the child for parent relations",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/FamilyRelationType"
+          }
+        },
+        "required": [
+          "fromMemberId",
+          "toMemberId",
+          "type"
+        ],
+        "type": "object"
+      },
+      "FamilyTreeRelationResponseDto": {
+        "properties": {
+          "fromMemberId": {
+            "description": "First member ID, the parent for parent relations",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Relation ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "toMemberId": {
+            "description": "Second member ID, the child for parent relations",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/FamilyRelationType"
+          }
+        },
+        "required": [
+          "fromMemberId",
+          "id",
+          "toMemberId",
+          "type"
+        ],
+        "type": "object"
+      },
+      "FamilyTreeRelativeDto": {
+        "properties": {
+          "memberId": {
+            "description": "Existing member the new member is related to",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "relative": {
+            "$ref": "#/components/schemas/FamilyRelative"
+          }
+        },
+        "required": [
+          "memberId",
+          "relative"
+        ],
+        "type": "object"
+      },
+      "FamilyTreeResponseDto": {
+        "properties": {
+          "canClaim": {
+            "description": "Whether the current user can take over the family tree",
+            "type": "boolean"
+          },
+          "canEdit": {
+            "description": "Whether the current user can edit the family tree",
+            "type": "boolean"
+          },
+          "circles": {
+            "description": "Circles of friends",
+            "items": {
+              "$ref": "#/components/schemas/FriendCircleResponseDto"
+            },
+            "type": "array"
+          },
+          "id": {
+            "description": "Family tree ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "members": {
+            "description": "Members of the family tree",
+            "items": {
+              "$ref": "#/components/schemas/FamilyTreeMemberResponseDto"
+            },
+            "type": "array"
+          },
+          "ownerId": {
+            "description": "User who can edit the family tree",
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "relations": {
+            "description": "Relations between members",
+            "items": {
+              "$ref": "#/components/schemas/FamilyTreeRelationResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "canClaim",
+          "canEdit",
+          "circles",
+          "id",
+          "members",
+          "ownerId",
+          "relations"
+        ],
+        "type": "object"
+      },
       "FoldersResponse": {
         "properties": {
           "enabled": {
@@ -23269,6 +24344,100 @@
           "sidebarWeb": {
             "description": "Whether folders appear in web sidebar",
             "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "FriendCircleCreateDto": {
+        "properties": {
+          "name": {
+            "description": "Circle name",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "personIds": {
+            "description": "People in the circle",
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "FriendCirclePersonResponseDto": {
+        "properties": {
+          "hasThumbnail": {
+            "description": "Whether the person has a face thumbnail",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Person ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "name": {
+            "description": "Person name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hasThumbnail",
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "FriendCircleResponseDto": {
+        "properties": {
+          "id": {
+            "description": "Circle ID",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          },
+          "name": {
+            "description": "Circle name",
+            "type": "string"
+          },
+          "people": {
+            "description": "People in the circle",
+            "items": {
+              "$ref": "#/components/schemas/FriendCirclePersonResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "people"
+        ],
+        "type": "object"
+      },
+      "FriendCircleUpdateDto": {
+        "properties": {
+          "name": {
+            "description": "Circle name",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "personIds": {
+            "description": "People in the circle, replaces the current list",
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -26039,6 +27208,8 @@
           "clusterGroupRequest.create",
           "clusterGroupRequest.read",
           "clusterGroupRequest.delete",
+          "familyTree.read",
+          "familyTree.update",
           "adminConfig.read",
           "adminConfig.update",
           "userConfig.read",
