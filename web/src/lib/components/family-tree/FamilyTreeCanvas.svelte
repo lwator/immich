@@ -5,13 +5,14 @@
   import { NODE_HEIGHT, NODE_WIDTH, layoutFamilyTree } from '#lib/utils/family-tree/layout.ts';
   import { FamilyRelative, type FamilyTreeMemberResponseDto, type FamilyTreeRelationResponseDto } from '@immich/sdk';
   import { IconButton } from '@immich/ui';
-  import { mdiFitToScreenOutline, mdiMinus, mdiPlus } from '@mdi/js';
+  import { mdiAccountStarOutline, mdiFitToScreenOutline, mdiMinus, mdiPlus } from '@mdi/js';
   import { t } from 'svelte-i18n';
 
   type Props = {
     members: FamilyTreeMemberResponseDto[];
     relations: FamilyTreeRelationResponseDto[];
     selectedId?: string;
+    meId?: string;
     labels: Record<string, string>;
     editing: boolean;
     onSelect: (id?: string) => void;
@@ -19,11 +20,13 @@
     onAdd: (id: string, relative: FamilyRelative, otherParentId?: string) => void;
   };
 
-  const { members, relations, selectedId, labels, editing, onSelect, onHover, onAdd }: Props = $props();
+  const { members, relations, selectedId, meId, labels, editing, onSelect, onHover, onAdd }: Props = $props();
 
   const MIN_SCALE = 0.15;
   const MAX_SCALE = 2.5;
   const PADDING = 32;
+  // Below this scale names are unreadable, so the first view zooms in on the user instead of showing everything.
+  const READABLE_SCALE = 0.7;
   const COUPLE_HANDLE_OFFSET = 44;
 
   const graph = $derived(new FamilyGraph(members, relations));
@@ -46,11 +49,30 @@
       return;
     }
 
-    scale = clamp(
-      Math.min(1, (viewportWidth - PADDING * 2) / layout.width, (viewportHeight - PADDING * 2) / layout.height),
-    );
+    scale = fitScale();
     offsetX = (viewportWidth - layout.width * scale) / 2;
     offsetY = Math.max(PADDING, (viewportHeight - layout.height * scale) / 2);
+  };
+
+  const fitScale = () =>
+    clamp(Math.min(1, (viewportWidth - PADDING * 2) / layout.width, (viewportHeight - PADDING * 2) / layout.height));
+
+  const centerOnMe = (nextScale: number) => {
+    const node = meId ? layout.nodes.get(meId) : undefined;
+    if (!node) {
+      return false;
+    }
+
+    scale = nextScale;
+    offsetX = viewportWidth / 2 - (node.x + NODE_WIDTH / 2) * scale;
+    offsetY = viewportHeight / 2 - (node.y + NODE_HEIGHT / 2) * scale;
+    return true;
+  };
+
+  const showMe = () => {
+    if (!centerOnMe(clamp(Math.max(fitScale(), READABLE_SCALE, Math.min(scale, 1))))) {
+      fit();
+    }
   };
 
   const zoomAt = (factor: number, x = viewportWidth / 2, y = viewportHeight / 2) => {
@@ -78,7 +100,11 @@
 
   $effect(() => {
     if (!fitted && viewportWidth && viewportHeight && layout.width > 0) {
-      fit();
+      if (meId && fitScale() < READABLE_SCALE) {
+        centerOnMe(READABLE_SCALE);
+      } else {
+        fit();
+      }
       fitted = true;
     }
   });
@@ -145,6 +171,10 @@
       }
       case '0': {
         fit();
+        break;
+      }
+      case 'h': {
+        showMe();
         break;
       }
       case 'ArrowLeft': {
@@ -224,6 +254,7 @@
             x={node.x}
             y={node.y}
             selected={member.id === selectedId}
+            isMe={member.id === meId}
             label={labels[member.id]}
             {editing}
             canAddParent={graph.parentsOf(member.id).size < 2}
@@ -266,6 +297,17 @@
   {/if}
 
   <div class="absolute inset-e-4 bottom-4 flex flex-col gap-2">
+    {#if meId}
+      <IconButton
+        icon={mdiAccountStarOutline}
+        aria-label={$t('family_tree_show_me')}
+        title={$t('family_tree_show_me')}
+        shape="round"
+        color="primary"
+        variant="filled"
+        onclick={showMe}
+      />
+    {/if}
     <IconButton
       icon={mdiPlus}
       aria-label={$t('zoom_image')}

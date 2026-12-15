@@ -12,6 +12,7 @@
     x: number;
     y: number;
     selected: boolean;
+    isMe: boolean;
     label?: string;
     editing: boolean;
     canAddParent: boolean;
@@ -20,7 +21,7 @@
     onAdd: (id: string, relative: FamilyRelative) => void;
   };
 
-  const { member, x, y, selected, label, editing, canAddParent, onSelect, onHover, onAdd }: Props = $props();
+  const { member, x, y, selected, isMe, label, editing, canAddParent, onSelect, onHover, onAdd }: Props = $props();
 
   const year = (date: string | null) => date?.slice(0, 4);
   const birthYear = $derived(year(member.birthDate));
@@ -34,7 +35,9 @@
 
   const nodeClass = $derived([
     'flex size-full flex-col items-center rounded-2xl px-2 pt-3 text-center transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/50',
-    selected ? 'bg-primary/10 ring-2 ring-primary' : 'hover:bg-subtle',
+    selected && 'bg-primary/10 ring-2 ring-primary',
+    !selected && isMe && 'bg-primary/5 ring-2 ring-primary/40 hover:bg-primary/10',
+    !selected && !isMe && 'hover:bg-subtle',
   ]);
 </script>
 
@@ -81,7 +84,7 @@
   {#if label}
     <span
       class={[
-        'pointer-events-none absolute -top-3 left-1/2 max-w-full -translate-x-1/2 truncate rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-light shadow-sm transition-opacity',
+        'pointer-events-none absolute -top-3 left-1/2 max-w-full -translate-x-1/2 truncate rounded-full bg-primary px-2 py-0.5 text-sm font-medium text-light shadow-sm transition-opacity',
         { 'group-hover/node:opacity-0': editing },
       ]}
     >
@@ -128,10 +131,10 @@
     class={['shadow-md ring-4 ring-light transition-transform group-hover/node:scale-105', { grayscale: !!deathYear }]}
   />
 
-  <span class="mt-2 line-clamp-2 text-sm/tight font-medium">{displayName}</span>
+  <span class="mt-2 line-clamp-2 text-base/tight font-semibold">{displayName}</span>
 
   {#if birthYear || deathYear}
-    <span class="mt-0.5 text-xs text-gray-500 tabular-nums dark:text-gray-400">
+    <span class="mt-0.5 text-sm text-gray-500 tabular-nums dark:text-gray-400">
       {#if birthYear && deathYear}
         {birthYear} – {deathYear}
       {:else if birthYear}

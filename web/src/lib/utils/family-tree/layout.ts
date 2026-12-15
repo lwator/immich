@@ -35,8 +35,14 @@ const blockWidth = (block: Block) => block.members.length * NODE_WIDTH + (block.
 const assignGenerations = (graph: FamilyGraph) => {
   const generation = new Map(graph.ids.map((id) => [id, 0]));
   const parentEdges = graph.ids.flatMap((child) => [...graph.parentsOf(child)].map((parent) => [parent, child]));
+  // Children of the same parent are siblings even without an explicit sibling relation, so they share a row:
+  // when one of them marries into a deeper generation, the whole family follows instead of staying a row too high.
+  const sharedParentSiblings = (id: string) =>
+    [...graph.parentsOf(id)].flatMap((parent) => [...graph.childrenOf(parent)]);
   const levelPairs = graph.ids.flatMap((id) =>
-    [...graph.partnersOf(id), ...graph.siblingsOf(id)].filter((other) => id < other).map((other) => [id, other]),
+    [...new Set([...graph.partnersOf(id), ...graph.siblingsOf(id), ...sharedParentSiblings(id)])]
+      .filter((other) => id < other)
+      .map((other) => [id, other]),
   );
   const limit = graph.ids.length * 4 + 10;
 
@@ -171,11 +177,12 @@ const initialRows = (graph: FamilyGraph, blocks: Block[], blockOf: Map<string, B
 };
 
 const orderRows = (graph: FamilyGraph, rows: Block[][]) => {
+  // Positions are normalized to 0..1 per row so that keys from neighbouring rows of different lengths compare.
   const position = new Map<string, number>();
   const index = (row: Block[]) => {
     for (const [blockIndex, block] of row.entries()) {
       for (const [memberIndex, member] of block.members.entries()) {
-        position.set(member, blockIndex + memberIndex / block.members.length);
+        position.set(member, (blockIndex + (memberIndex + 0.5) / block.members.length) / row.length);
       }
     }
   };
@@ -183,24 +190,85 @@ const orderRows = (graph: FamilyGraph, rows: Block[][]) => {
     index(row);
   }
 
+  // A child entered with one parent only belongs to the family of that parent's couple when there is exactly one,
+  // so a missing second parent does not split the siblings into two families.
+  const parentSets = new Set(graph.ids.map((id) => [...graph.parentsOf(id)].sort().join(',')));
+  const familyOf = (member: string) => {
+    const parents = [...graph.parentsOf(member)].sort();
+    if (parents.length === 1) {
+      const couples = [...parentSets].filter((key) => key.split(',').length > 1 && key.split(',').includes(parents[0]));
+      if (couples.length === 1) {
+        return couples[0];
+      }
+    }
+    return parents.join(',');
+  };
+  const familiesOf = (block: Block) => [
+    ...new Set(block.members.map((member) => familyOf(member)).filter((key) => key.length > 0)),
+  ];
+
   const reorder = (row: Block[], neighbours: (member: string) => Set<string>) => {
+    const positionOf = (ids: string[], fallback: number) => {
+      const known = ids.filter((id) => position.has(id));
+      return known.length > 0 ? mean(known.map((id) => position.get(id)!)) : fallback;
+    };
+
     const keyed = row.map((block, blockIndex) => {
-      const related = block.members.flatMap((member) => [...neighbours(member)]).filter((id) => position.has(id));
-      return { block, key: related.length > 0 ? mean(related.map((id) => position.get(id)!)) : blockIndex };
+      const families = familiesOf(block);
+      const own = mean(block.members.map((member) => position.get(member)!));
+      const key = positionOf(
+        block.members.flatMap((member) => [...neighbours(member)]),
+        own,
+      );
+      // Orders siblings among themselves: towards their own children and towards the family they married into.
+      // A child who married into another family points at the in-laws instead, so the sibling whose child links two
+      // families ends up on the side of the other family and the descent lines do not cross the cousins.
+      const familyParents = new Set(families.flatMap((family) => family.split(',')));
+      const towardsInLaws = (child: string) => {
+        const inLaws = [...graph.partnersOf(child)].flatMap((partner) => [...graph.parentsOf(partner)]);
+        return inLaws.length > 0 ? inLaws : [child];
+      };
+      const relatives = block.members.flatMap((member) => [
+        ...[...graph.childrenOf(member)].flatMap((child) => towardsInLaws(child)),
+        ...[...graph.parentsOf(member)].filter((parent) => families.length !== 1 || !familyParents.has(parent)),
+      ]);
+      return { block, families, key, secondary: positionOf(relatives, own), blockIndex };
     });
-    keyed.sort((a, b) => a.key - b.key);
+
+    // Siblings stay together: every block is pulled to the mean key of its family, and a couple that joins two
+    // families sits between them, so neither family is split by the other one or by an in-law family.
+    const familyKeys = new Map<string, number[]>();
+    for (const { families, key } of keyed) {
+      for (const family of families) {
+        familyKeys.set(family, [...(familyKeys.get(family) ?? []), ...(families.length === 1 ? [key] : [])]);
+      }
+    }
+    const familyKey = new Map(
+      [...familyKeys].map(([family, keys]) => {
+        const all = keyed.filter(({ families }) => families.includes(family)).map(({ key }) => key);
+        return [family, mean(keys.length > 0 ? keys : all)];
+      }),
+    );
+    const sortKey = ({ families, key, secondary }: (typeof keyed)[number]) =>
+      families.length > 0 ? mean(families.map((family) => familyKey.get(family)!)) + secondary * 1e-3 : key;
+
+    keyed.sort((a, b) => sortKey(a) - sortKey(b) || a.blockIndex - b.blockIndex);
     row.splice(0, row.length, ...keyed.map(({ block }) => block));
     index(row);
   };
 
-  for (let sweep = 0; sweep < SWEEPS; sweep++) {
+  const down = () => {
     for (let level = 1; level < rows.length; level++) {
       reorder(rows[level], (member) => graph.parentsOf(member));
     }
+  };
+  for (let sweep = 0; sweep < SWEEPS; sweep++) {
+    down();
     for (let level = rows.length - 2; level >= 0; level--) {
       reorder(rows[level], (member) => graph.childrenOf(member));
     }
   }
+  down();
 };
 
 const placeRows = (graph: FamilyGraph, rows: Block[][], blockOf: Map<string, Block>) => {

@@ -3,6 +3,7 @@
   import FamilyTreeCanvas from '#lib/components/family-tree/FamilyTreeCanvas.svelte';
   import FriendCircles from '#lib/components/family-tree/FriendCircles.svelte';
   import UserPageLayout from '#lib/components/layouts/UserPageLayout.svelte';
+  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import FamilyMemberModal, { type FamilyMemberFormResult } from '#lib/modals/FamilyMemberModal.svelte';
   import FamilyRelationModal from '#lib/modals/FamilyRelationModal.svelte';
   import FamilyTreeEditorModal from '#lib/modals/FamilyTreeEditorModal.svelte';
@@ -27,6 +28,7 @@
   import { FamilyGraph } from '#lib/utils/family-tree/family-graph.ts';
   import { resolveGender } from '#lib/utils/family-tree/gender.ts';
   import { KinshipCalculator, getKinshipLabel } from '#lib/utils/family-tree/kinship.ts';
+  import { guessMemberForUser, loadMemberForUser, saveMemberForUser } from '#lib/utils/family-tree/me.ts';
   import {
     FamilyRelationType,
     FamilyRelative,
@@ -68,8 +70,17 @@
   let busy = $state(false);
 
   const editing = $derived(!!tree?.canEdit && editMode);
-  const focusId = $derived(editing ? selectedId : (hoveredId ?? selectedId));
   const members = $derived(tree?.members ?? []);
+  let storedMeId = $state(loadMemberForUser(authManager.user.id));
+  const meId = $derived.by(() => {
+    if (storedMeId === '') {
+      return undefined;
+    }
+    return storedMeId && members.some(({ id }) => id === storedMeId)
+      ? storedMeId
+      : guessMemberForUser(members, authManager.user.name);
+  });
+  const focusId = $derived(editing ? selectedId : (hoveredId ?? selectedId ?? meId));
   const relations = $derived(tree?.relations ?? []);
   const selected = $derived(members.find((member) => member.id === selectedId));
   const graph = $derived(new FamilyGraph(members, relations));
@@ -89,6 +100,13 @@
       return other ? resolveGender(other) : null;
     };
     for (const member of members) {
+      if (member.id === fromId) {
+        if (fromId === meId) {
+          result[member.id] = $t('family_you');
+        }
+        continue;
+      }
+
       const kinship = calculator.get(fromId, member.id);
       if (!kinship) {
         continue;
@@ -425,6 +443,11 @@
     ];
   });
 
+  const handleSetMe = (memberId: string) => {
+    saveMemberForUser(authManager.user.id, memberId);
+    storedMeId = memberId;
+  };
+
   const toggleEditMode = () => {
     editMode = !editMode;
     selectedId = undefined;
@@ -542,6 +565,7 @@
               {members}
               {relations}
               {selectedId}
+              {meId}
               {labels}
               {editing}
               onSelect={(id) => (selectedId = id)}
@@ -557,6 +581,8 @@
                 {members}
                 {relations}
                 canEdit={editing}
+                isMe={selected.id === meId}
+                onSetMe={(isMe) => handleSetMe(isMe ? (selected?.id ?? '') : '')}
                 onSelect={(id) => {
                   selectedId = id;
                   canvas?.focusMember(id);

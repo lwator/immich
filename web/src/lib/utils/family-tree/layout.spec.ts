@@ -124,6 +124,41 @@ describe('layoutFamilyTree', () => {
     expect(one.y !== two.y || one.to < two.from || two.to < one.from).toBe(true);
   });
 
+  it('should move the whole family of an in-law to the right generation', () => {
+    // me + wife; my parents and grandparents on one side, her parents with five more children on the other
+    const wifeSiblings = ['ws1', 'ws2', 'ws3', 'ws4'];
+    const uncles = ['u1', 'u2', 'u3'];
+    const ids = ['gp1', 'gp2', 'dad', 'mom', 'me', 'wife', 'kid', 'ip1', 'ip2', ...wifeSiblings, ...uncles, 'nephew'];
+    const result = layout(ids, [
+      partner('gp1', 'gp2'),
+      ...['mom', ...uncles].flatMap((child) => [parent('gp1', child), parent('gp2', child)]),
+      partner('dad', 'mom'),
+      parent('dad', 'me'),
+      parent('mom', 'me'),
+      partner('me', 'wife'),
+      parent('me', 'kid'),
+      parent('wife', 'kid'),
+      partner('ip1', 'ip2'),
+      ...['wife', ...wifeSiblings].flatMap((child) => [parent('ip1', child), parent('ip2', child)]),
+      parent('ws1', 'nephew'),
+    ]);
+    const generation = (id: string) => result.nodes.get(id)!.generation;
+
+    expect(generation('ip1')).toBe(generation('dad'));
+    expect(generation('ip2')).toBe(generation('mom'));
+    for (const sibling of wifeSiblings) {
+      expect(generation(sibling)).toBe(generation('me'));
+    }
+    expect(generation('nephew')).toBe(generation('kid'));
+    expect(generation('gp1')).toBe(generation('dad') - 1);
+    expect(overlaps(result.nodes)).toBe(false);
+
+    const x = (id: string) => result.nodes.get(id)!.x;
+    const wifeFamily = ['wife', ...wifeSiblings].map((id) => x(id));
+    const [wifeLeft, wifeRight] = [Math.min(...wifeFamily), Math.max(...wifeFamily)];
+    expect(x('me') < wifeLeft || x('me') > wifeRight).toBe(true);
+  });
+
   it('should survive inconsistent relations', () => {
     const result = layout(['a', 'b', 'c'], [parent('a', 'b'), parent('b', 'c'), partner('c', 'a')]);
 

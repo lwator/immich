@@ -14,6 +14,7 @@
     mdiAccountArrowUpOutline,
     mdiAccountHeartOutline,
     mdiAccountMultipleOutline,
+    mdiAccountStarOutline,
     mdiClose,
     mdiDeleteOutline,
     mdiImageMultipleOutline,
@@ -29,6 +30,8 @@
     members: FamilyTreeMemberResponseDto[];
     relations: FamilyTreeRelationResponseDto[];
     canEdit: boolean;
+    isMe: boolean;
+    onSetMe: (isMe: boolean) => void;
     onSelect: (id: string) => void;
     onClose: () => void;
     onEdit: () => void;
@@ -44,6 +47,8 @@
     members,
     relations,
     canEdit,
+    isMe,
+    onSetMe,
     onSelect,
     onClose,
     onEdit,
@@ -158,6 +163,16 @@
         </span>
       </Link>
     {/if}
+    <Button
+      size="small"
+      variant={isMe ? 'filled' : 'ghost'}
+      color={isMe ? 'primary' : 'secondary'}
+      leadingIcon={mdiAccountStarOutline}
+      class="mt-1"
+      onclick={() => onSetMe(!isMe)}
+    >
+      {isMe ? $t('family_this_is_me') : $t('family_set_as_me')}
+    </Button>
   </Stack>
 
   {#if canEdit && !member.personId}
