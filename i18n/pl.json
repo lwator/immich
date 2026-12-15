@@ -1202,7 +1202,7 @@
   "family_relation_by_marriage": "{gender, select, female {Powinowata} other {Powinowaty}}",
   "family_relation_child": "{gender, select, male {Syn} female {Córka} other {Dziecko}}",
   "family_relation_child_in_law": "{gender, select, male {Zięć} female {Synowa} other {Zięć/synowa}}",
-  "family_relation_cousin": "{gender, select, female {{degree, plural, =1 {Kuzynka} other {Kuzynka #. stopnia}}} other {{degree, plural, =1 {Kuzyn} other {Kuzyn #. stopnia}}}}{removed, plural, =0 {} other { (różnica pokoleń: #)}}",
+  "family_relation_cousin": "{older, select, yes {{gender, select, male {Wujek} female {Ciocia} other {Wujek/ciocia}}} other {{gender, select, female {{degree, plural, =1 {Kuzynka} other {Kuzynka #. stopnia}}} other {{degree, plural, =1 {Kuzyn} other {Kuzyn #. stopnia}}}}{removed, plural, =0 {} other { (różnica pokoleń: #)}}}}",
   "family_relation_grand_nephew": "{greats, plural, =1 {{gender, select, female {Wnuczka} other {Wnuk}}} =2 {{gender, select, female {Prawnuczka} other {Prawnuk}}} other {{gender, select, female {{greats}× prawnuczka} other {{greats}× prawnuk}}}} {sibling, select, male {brata} female {siostry} other {rodzeństwa}}",
   "family_relation_grandchild": "{gender, select, male {Wnuk} female {Wnuczka} other {Wnuk/wnuczka}}",
   "family_relation_grandparent": "{gender, select, male {Dziadek} female {Babcia} other {Dziadek/babcia}}",

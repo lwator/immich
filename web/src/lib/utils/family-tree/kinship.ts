@@ -185,9 +185,11 @@ const bloodLabel = ({ up, down, half }: { up: number; down: number; half: boolea
       : { key: 'family_relation_grand_nephew', values: greats(down) };
   }
 
+  // `older` marks a cousin of an older generation (a parent's or grandparent's cousin), whom some languages call an aunt
+  // or uncle.
   return {
     key: 'family_relation_cousin',
-    values: { degree: Math.min(up, down) - 1, removed: Math.abs(up - down) },
+    values: { degree: Math.min(up, down) - 1, removed: Math.abs(up - down), older: up > down ? 'yes' : 'no' },
   };
 };
 

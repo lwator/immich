@@ -89,8 +89,8 @@ describe('KinshipCalculator', () => {
     ['sister', 'family_relation_sibling', {}],
     ['half-brother', 'family_relation_half_sibling', {}],
     ['uncle', 'family_relation_uncle', {}],
-    ['cousin', 'family_relation_cousin', { degree: 1, removed: 0 }],
-    ['cousins-son', 'family_relation_cousin', { degree: 1, removed: 1 }],
+    ['cousin', 'family_relation_cousin', { degree: 1, removed: 0, older: 'no' }],
+    ['cousins-son', 'family_relation_cousin', { degree: 1, removed: 1, older: 'no' }],
     ['wife', 'family_relation_partner', {}],
     ['father-in-law', 'family_relation_parent_in_law', {}],
     ['brother-in-law', 'family_relation_sibling_in_law', {}],
@@ -100,6 +100,13 @@ describe('KinshipCalculator', () => {
     ['dads-ex', 'family_relation_step_parent', {}],
   ])('should describe %s', (other, key, values) => {
     expect(labelOf('me', other)).toMatchObject({ key, values: { ...values, gender: FamilyMemberGender.Male } });
+  });
+
+  it('should mark a cousin of an older generation', () => {
+    expect(labelOf('cousins-son', 'me')).toMatchObject({
+      key: 'family_relation_cousin',
+      values: { degree: 1, removed: 1, older: 'yes' },
+    });
   });
 
   it('should count generations above grandparents', () => {
