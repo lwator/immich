@@ -3,7 +3,7 @@
   import SearchBar from '#lib/elements/SearchBar.svelte';
   import { normalizeSearchString } from '#lib/utils/string-utils.ts';
   import { FamilyRelative, type FamilyTreeMemberResponseDto } from '@immich/sdk';
-  import { Field, FormModal, Select, Stack, Text } from '@immich/ui';
+  import { Field, FormModal, Stack, Text } from '@immich/ui';
   import { mdiLinkVariant } from '@mdi/js';
   import { t } from 'svelte-i18n';
 
@@ -15,7 +15,8 @@
 
   const { member, candidates, onClose }: Props = $props();
 
-  let relative = $state<FamilyRelative>(FamilyRelative.Parent);
+  // No default: a preselected type was too easy to submit by mistake, and a wrong parent link breaks the tree.
+  let relative = $state<FamilyRelative>();
   let otherId = $state<string>();
   let searchName = $state('');
 
@@ -25,8 +26,15 @@
     ),
   );
 
+  const relativeOptions = $derived([
+    { label: $t('family_is_parent_of', { values: { name: member.name } }), value: FamilyRelative.Parent },
+    { label: $t('family_is_child_of', { values: { name: member.name } }), value: FamilyRelative.Child },
+    { label: $t('family_is_partner_of', { values: { name: member.name } }), value: FamilyRelative.Partner },
+    { label: $t('family_is_sibling_of', { values: { name: member.name } }), value: FamilyRelative.Sibling },
+  ]);
+
   const onSubmit = () => {
-    if (otherId) {
+    if (otherId && relative) {
       onClose({ otherId, relative });
     }
   };
@@ -39,19 +47,26 @@
   {onClose}
   {onSubmit}
   submitText={$t('family_connect')}
-  disabled={!otherId}
+  disabled={!otherId || !relative}
 >
   <Stack gap={4}>
-    <Field label={$t('family_relation_type')}>
-      <Select
-        bind:value={relative}
-        options={[
-          { label: $t('family_is_parent_of', { values: { name: member.name } }), value: FamilyRelative.Parent },
-          { label: $t('family_is_child_of', { values: { name: member.name } }), value: FamilyRelative.Child },
-          { label: $t('family_is_partner_of', { values: { name: member.name } }), value: FamilyRelative.Partner },
-          { label: $t('family_is_sibling_of', { values: { name: member.name } }), value: FamilyRelative.Sibling },
-        ]}
-      />
+    <Field label={$t('family_picked_person_is')}>
+      <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label={$t('family_relation_type')}>
+        {#each relativeOptions as option (option.value)}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={relative === option.value}
+            class={[
+              'rounded-xl border border-subtle p-2 text-start text-sm hover:bg-subtle',
+              { 'bg-primary/10 ring-2 ring-primary': relative === option.value },
+            ]}
+            onclick={() => (relative = option.value)}
+          >
+            {option.label}
+          </button>
+        {/each}
+      </div>
     </Field>
 
     <SearchBar bind:name={searchName} placeholder={$t('search_people')} showLoadingSpinner={false} />

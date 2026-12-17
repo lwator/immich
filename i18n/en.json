@@ -1210,6 +1210,7 @@
   "family_members": "Family members",
   "family_parents": "Parents",
   "family_partners": "Partners",
+  "family_picked_person_is": "The person you pick below is…",
   "family_relation_by_marriage": "Relative by marriage",
   "family_relation_child": "{gender, select, male {Son} female {Daughter} other {Child}}",
   "family_relation_child_in_law": "{gender, select, male {Son-in-law} female {Daughter-in-law} other {Child-in-law}}",

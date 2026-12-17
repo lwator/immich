@@ -1199,6 +1199,7 @@
   "family_members": "Członkowie rodziny",
   "family_parents": "Rodzice",
   "family_partners": "Partnerzy",
+  "family_picked_person_is": "Osoba wybrana poniżej to…",
   "family_relation_by_marriage": "{gender, select, female {Powinowata} other {Powinowaty}}",
   "family_relation_child": "{gender, select, male {Syn} female {Córka} other {Dziecko}}",
   "family_relation_child_in_law": "{gender, select, male {Zięć} female {Synowa} other {Zięć/synowa}}",
